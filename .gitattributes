@@ -1,0 +1,2 @@
+# Keep the raw UCI data byte-for-byte identical (no line-ending conversion)
+data/raw/*.csv -text

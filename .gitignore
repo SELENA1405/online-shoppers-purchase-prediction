@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# OS / editor clutter
+.DS_Store
+Thumbs.db
+.idea/
+
+# Secrets
+.env
+
+# Generated outputs (re-created by running the notebook)
+reports/figures/*.png
+data/processed/
+
+# The raw CSV (~1 MB, CC BY 4.0) IS committed on purpose so the project is reproducible.
+
+# Course handout (instructor's material, not ours to redistribute)
+ML_Guidelines-2.pdf
