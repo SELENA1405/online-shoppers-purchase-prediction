@@ -1,7 +1,10 @@
-# Core analysis stack (versions tested 2026-12-01; Colab already has compatible versions)
+# Core analysis stack (results produced with scikit-learn 1.9.1, pandas 3.1, Python 3.13)
 numpy>=1.26
 pandas>=2.1
-scikit-learn>=1.4
+# >=1.9 matters: scikit-learn 1.8 and older give a different random forest with
+# class_weight="balanced" (same ranking quality, lower probabilities -> far fewer
+# sessions predicted as "purchase"), so the notebook's written results would not match.
+scikit-learn>=1.9
 matplotlib>=3.8
 seaborn>=0.13
 
@@ -9,5 +12,5 @@ seaborn>=0.13
 ipykernel>=6.29
 jupyter>=1.0
 
-# Interactive app (streamlit run streamlit_app.py)
-streamlit>=1.67  # uses st.navigation and metric delta_arrow
+# Interactive app (streamlit run streamlit_app.py); tested with 1.51 and 1.67
+streamlit>=1.51

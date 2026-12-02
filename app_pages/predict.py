@@ -75,11 +75,15 @@ band_rate, band_n = (y_test[band].mean() if band.any() else float("nan")), int(b
 st.header("Prediction")
 show = lambda p: f"{np.floor(p * 100) / 100:.2f}"  # truncate so 0.499 never displays as 0.50
 c = st.columns(3)
-c[0].metric("Random forest score", show(p_rf), "Purchase" if p_rf >= 0.5 else "No purchase", delta_color="off", delta_arrow="off")
-c[1].metric("Logistic regression score", show(p_lr), "Purchase" if p_lr >= 0.5 else "No purchase", delta_color="off", delta_arrow="off")
+# Labels go in captions, not metric deltas: deltas draw an arrow, and hiding it
+# (delta_arrow) needs Streamlit >= 1.6x, which breaks older installs such as Anaconda's.
+c[0].metric("Random forest score", show(p_rf))
+c[0].caption("Purchase" if p_rf >= 0.5 else "No purchase")
+c[1].metric("Logistic regression score", show(p_lr))
+c[1].caption("Purchase" if p_lr >= 0.5 else "No purchase")
 c[2].metric("Observed purchase rate", f"{band_rate:.0%}" if band_n else "–",
-            f"{band_n} similar test sessions", delta_color="off", delta_arrow="off",
             help="Share of test sessions with a random-forest score within ±0.10 of this one that actually bought.")
+c[2].caption(f"{band_n} similar test sessions")
 if p_rf >= 0.5:
     st.success(f"**Likely buyer** (final model). Among test sessions with a similar score, {band_rate:.0%} actually "
                "bought. A shop could offer low-cost help, such as live chat or delivery information.")

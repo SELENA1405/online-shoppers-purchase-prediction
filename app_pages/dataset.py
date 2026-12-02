@@ -22,8 +22,10 @@ with t[0]:
     st.subheader("Dataset overview")
     c = st.columns(3)
     c[0].metric("Sessions", f"{n:,}")
-    c[1].metric("Purchases", f"{n_buy:,}", f"{n_buy / n:.1%} of sessions", delta_color="off", delta_arrow="off")
-    c[2].metric("No purchase", f"{n - n_buy:,}", f"{1 - n_buy / n:.1%} of sessions", delta_color="off", delta_arrow="off")
+    c[1].metric("Purchases", f"{n_buy:,}")
+    c[1].caption(f"{n_buy / n:.1%} of sessions")
+    c[2].metric("No purchase", f"{n - n_buy:,}")
+    c[2].caption(f"{1 - n_buy / n:.1%} of sessions")
     st.subheader("Dataset source")
     st.markdown("""
 The **Online Shoppers Purchasing Intention Dataset** is publicly available on the UCI Machine Learning Repository under a
