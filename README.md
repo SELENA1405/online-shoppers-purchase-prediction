@@ -1,18 +1,18 @@
 # Predicting Online Purchases from Browsing Sessions
 
-Course ML group project. We predict whether an e-commerce browsing session ends in a purchase, compare simple and ensemble models against a baseline, and test how much the results depend on a potentially leaky feature (`PageValues`).
+Course ML group project. We predict whether an e-commerce browsing session ends in a purchase, using logistic regression and a random forest compared against a majority-class baseline.
 
 ## Research question
 
-Can session-level browsing behaviour predict whether a visitor makes a purchase (`Revenue`), and how much of the predictive performance comes from `PageValues`?
+Can we predict whether an online shopper will make a purchase, based on how they browse the website?
 
 ## Data
 
 **Online Shoppers Purchasing Intention Dataset**, 12,330 sessions from one online retailer over a year; 17 features plus the target `Revenue` (15.5% positive).
 
-> Sakar, C. O., Polat, S. O., Katircioglu, M., & Kastro, Y. (2019). Real-time prediction of online shoppers' purchasing intention using multilayer perceptron and LSTM recurrent neural networks. *Neural Computing and Applications*, 31, 6893–6908. https://doi.org/10.1007/s00521-018-3523-0
+> Sakar, C. & Kastro, Y. (2018). Online Shoppers Purchasing Intention Dataset [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5F88Q. Licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 >
-> Dataset: UCI Machine Learning Repository, https://doi.org/10.24432/C5F88Q. Licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+> Sakar, C. O., Polat, S. O., Katircioglu, M., & Kastro, Y. (2019). Real-time prediction of online shoppers' purchasing intention using multilayer perceptron and LSTM recurrent neural networks. *Neural Computing and Applications*, 31, 6893–6908. https://doi.org/10.1007/s00521-018-3523-0
 
 The CSV is included at `data/raw/online_shoppers_intention.csv` (unchanged from UCI) so the project runs without downloads. Please keep the attribution above if you redistribute it.
 
@@ -24,15 +24,17 @@ The CSV is included at `data/raw/online_shoppers_intention.csv` (unchanged from 
 
 ## Approach
 
-1. EDA: class balance, purchase rate by category, numeric distributions.
-2. Stratified 80/20 train/test split (`random_state=42`).
-3. sklearn pipelines: one-hot encoding for categoricals, scaling for logistic regression.
-4. Models: majority-class baseline, logistic regression, random forest (both with `class_weight="balanced"`).
-5. Metrics suited to imbalance: precision, recall, F1, ROC-AUC, PR-AUC, confusion matrix; 5-fold stratified CV on the training set plus held-out test scores.
-6. Ablation: the same models without `PageValues`.
-7. (`02_full_analysis.ipynb`) Hyperparameter tuning with `GridSearchCV`, a decision tree, decision-threshold choice from out-of-fold predictions, permutation importance, lift/gains and intent segments, predictions for new sessions, a time-based (Feb–Oct → Nov–Dec) robustness check, and a subgroup check by visitor type.
+Main notebook: `notebooks/02_full_analysis.ipynb`.
 
-**Headline results (test set):** the random forest reaches PR-AUC 0.74 / ROC-AUC 0.93 with all features (chance PR-AUC = 0.155), but only 0.36 / 0.76 without `PageValues`. The top 10% of scored sessions contain 50% of buyers.
+1. Understand the data: variables, sample size and limitations, privacy check (no identifiable information).
+2. Data quality (missing values, duplicates, skewed values) and EDA.
+3. `PageValues` is analysed but **excluded from the models** because of target leakage.
+4. Stratified 80/20 train/test split (`random_state=42`); preprocessing in sklearn pipelines (one-hot encoding; log + scaling for logistic regression).
+5. Models: majority-class baseline, logistic regression, random forest (both with `class_weight="balanced"`), with 5-fold stratified CV on the training set.
+6. Evaluation on the test set: accuracy, precision, recall, F1, ROC-AUC, confusion matrices, ROC curves.
+7. Interpretation: feature importance / coefficients, findings, limitations, ethics.
+
+**Headline results (test set):** the random forest finds 54% of buyers with 31% precision (F1 0.40, ROC-AUC 0.76); logistic regression finds 74% of buyers with 26% precision (F1 0.39, ROC-AUC 0.74). The most important signals are exit rate and time on product pages.
 
 ## Project layout
 
@@ -42,13 +44,12 @@ The CSV is included at `data/raw/online_shoppers_intention.csv` (unchanged from 
 │   └── raw/online_shoppers_intention.csv   # original data, never edited
 ├── notebooks/
 │   ├── 01_starter_analysis.ipynb           # original starter notebook
-│   └── 02_full_analysis.ipynb              # complete analysis: tuning, threshold, importance, predictions, interpretation
-├── reports/
-│   ├── figures/                            # exported plots for the slides (01_…13_*.png)
-│   └── test_predictions.csv                # per-session test-set purchase probabilities
+│   └── 02_full_analysis.ipynb              # main analysis notebook
+├── reports/figures/                        # exported plots for the slides (recreated by the notebook)
 ├── src/
 │   └── shoppers.py                         # same helpers as the notebook, for scripts
-├── streamlit_app.py                        # interactive app (explore, evaluate, predict)
+├── streamlit_app.py                        # Streamlit entry point (page navigation)
+├── app_pages/                              # one file per app page + common.py (data, models, charts)
 ├── .streamlit/config.toml                  # app theme
 ├── .vscode/                                # editor settings + recommended extensions
 ├── requirements.txt
@@ -86,7 +87,7 @@ After installing the requirements (Option B), from the repo root:
 ```bash
 streamlit run streamlit_app.py
 ```
-It opens in the browser (http://localhost:8501). The first load trains the models (~15–30 s). Tabs: overview, data exploration, model performance with an adjustable decision threshold, permutation importance, a form to predict a single session, CSV batch predictions with download, and limitations/ethics. The sidebar switches between the all-features and the without-`PageValues` model. The app uses the hyperparameters tuned in `02_full_analysis.ipynb`.
+It opens in the browser (use the *Local URL* it prints; 8501 by default). The first load trains the models (~20 s). The app is a multi-page companion to `02_full_analysis.ipynb` with the same models and results (no `PageValues`): Home (short answer, key findings), Dataset, Data Exploration, PageValues & Leakage, Methodology, Model Evaluation, Drivers & Interpretation, Try a Prediction, and Limitations & Ethics.
 
 Tested with Python 3.13, pandas 3.1, scikit-learn 1.9. A full run takes about a minute on a laptop.
 

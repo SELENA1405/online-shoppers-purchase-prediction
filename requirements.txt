@@ -10,4 +10,4 @@ ipykernel>=6.29
 jupyter>=1.0
 
 # Interactive app (streamlit run streamlit_app.py)
-streamlit>=1.40
+streamlit>=1.67  # uses st.navigation and metric delta_arrow
